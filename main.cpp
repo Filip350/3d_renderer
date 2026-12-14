@@ -1,6 +1,7 @@
 #include "tgaimage.h"
 #include <cstdlib>
 #include <utility>
+#include <random>
 
 const TGAColor white = TGAColor(255,255,255,255);
 const TGAColor red = TGAColor(255, 0, 0, 255);
@@ -33,10 +34,20 @@ void line(int x0, int y0, int x1, int y1, TGAImage &image, TGAColor color){
 }
 
 int main(int argc, char** argv){
-  TGAImage image(100,100,TGAImage::RGB); // Tworzymy obiekt po klasie TGAImage o nazwie image 
-  line(13, 20, 80, 40, image, white); 
-  line(20, 13, 40, 80, image, red); 
-  line(80, 40, 40, 80, image, green); 
+  TGAImage image(1000,1000,TGAImage::RGB); // Tworzymy obiekt po klasie TGAImage o nazwie image 
+
+  std::random_device rd;
+  std::mt19937 generator(rd());
+  std::uniform_int_distribution<int> losuj(0, 999);
+
+  for (int i=0; i<10000; i++){
+    int x0 = losuj(generator);
+    int y0 = losuj(generator);
+    int x1 = losuj(generator);
+    int y1 = losuj(generator);
+    line(x0, y0, x1, y1, image, white); 
+  }
+
   image.flip_vertically(); // Zamiana gory obrazu z dołem aby pracować w matematycznym układzie wspolrzednych zamiast y od gory do dołu, x w prawo
   image.write_tga_file("output.tga");
   return 0;
