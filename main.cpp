@@ -40,7 +40,7 @@ int main(int argc, char** argv){
   std::mt19937 generator(rd());
   std::uniform_int_distribution<int> losuj(0, 999);
 
-  for (int i=0; i<10000; i++){
+  for (int i=0; i<1000000; i++){
     int x0 = losuj(generator);
     int y0 = losuj(generator);
     int x1 = losuj(generator);
