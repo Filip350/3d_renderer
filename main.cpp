@@ -1,7 +1,7 @@
 #include "tgaimage.h"
+#include "model.h"
 #include <cstdlib>
 #include <utility>
-#include <random>
 
 const TGAColor white = TGAColor(255,255,255,255);
 const TGAColor red = TGAColor(255, 0, 0, 255);
@@ -45,18 +45,27 @@ void line(int x0, int y0, int x1, int y1, TGAImage &image, TGAColor color){
 }
 
 int main(int argc, char** argv){
-  TGAImage image(1000,1000,TGAImage::RGB); // Tworzymy obiekt po klasie TGAImage o nazwie image 
+  int width = 1000;
+  int height = 1000;
+  TGAImage image(width,height,TGAImage::RGB); // Tworzymy obiekt po klasie TGAImage o nazwie image 
 
-  std::random_device rd;
-  std::mt19937 generator(rd());
-  std::uniform_int_distribution<int> losuj(0, 999);
+  Model model("obj/african_head.obj");
 
-  for (int i=0; i<1000000; i++){
-    int x0 = losuj(generator);
-    int y0 = losuj(generator);
-    int x1 = losuj(generator);
-    int y1 = losuj(generator);
-    line(x0, y0, x1, y1, image, white); 
+  for(int i=0; i<model.nfaces(); i++){
+    std::vector<int> face = model.face(i); //pobiera indeksy wierzchołków tworzących i-tą ścianę modelu i zapisuje je w dynamicznej tablicy o nazwie face
+    for (int j=0; j<3; j++) { // Przechodzi przez 3 wierzchołki każdej ściany trójkątnej
+      Vec3f v0 = model.vert(face[j]); //pobiera 1 wierzchołek punktu
+      Vec3f v1 = model.vert(face[(j+1)%3]); //pobiera 2 wierzchołek punktu
+      
+      // Transformacja współrzędnych modelu z przedziału [-1, 1]
+      // na współrzędne ekranowe oraz rzutowanie na płaszczyznę XY
+      int x0 = (v0.x+1.)*width/2.; 
+      int y0 = (v0.y+1.)*height/2.; 
+      int x1 = (v1.x+1.)*width/2.; 
+      int y1 = (v1.y+1.)*height/2.; 
+
+      line(x0, y0, x1, y1, image, white);
+    }
   }
 
   image.flip_vertically(); // Zamiana gory obrazu z dołem aby pracować w matematycznym układzie wspolrzednych zamiast y od gory do dołu, x w prawo
