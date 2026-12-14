@@ -23,9 +23,9 @@ void line(int x0, int y0, int x1, int y1, TGAImage &image, TGAColor color){
 
   int dx = x1-x0;
   int dy = y1-y0; 
-  float derror = std::abs(dy/float(dx)); // nasze stare t stało się derrorem zamiast mowic nam w jakim % drogi jestesmy miedzy jednym punktem a drugim mowi nam jakim % (proporcją) jest jeden pojedynczy krok w przechodzeniu miedzy jednym punktem a drugim
+  int derror2 = std::abs(dy)*2;
   
-  float error = 0; 
+  float error2 = 0; 
   int y = y0; 
   // Obu tym wartosciom ustawiamy początkowe wartości i zamiast aktualizować i liczyć je w forze będziemy przechodzić po kolei po x-ach i tylko zwiększać y jeśli pokonalismy ponad poł piksela do gory, czyli np derror jest 0,25 to po 2 iteracjach x-a y sie zwiekszy.
 
@@ -36,10 +36,10 @@ void line(int x0, int y0, int x1, int y1, TGAImage &image, TGAColor color){
       image.set(x,y,color);
     }
 
-    error += derror; 
-    if (error>.5) { 
+    error2 += derror2; 
+    if (error2>.5) { 
         y += (y1>y0?1:-1); // ten warunek sprawdza czy linia idzie do gry czy do dołu i w zaleznosci od tego albo idzie w gore y albo w dol
-        error -= 1.; 
+        error2 -= dx*2; 
     } 
   }
 }
